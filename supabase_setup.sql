@@ -195,3 +195,10 @@ CREATE POLICY "Apenas admins excluem postos"
     FOR DELETE
     TO authenticated
     USING (public.is_admin());
+
+-- 11. Permissões de tabela (GRANT) para as roles do Supabase (RLS continua controlando o acesso por linha)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT ON TABLE public.postos TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.postos TO authenticated;
+GRANT SELECT, UPDATE ON TABLE public.perfis TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
