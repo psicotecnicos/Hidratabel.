@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Hidratabel - Cadastrar Posto</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='8' fill='%230061FF'/%3E%3Cpath d='M18 8C18 8 11.5 16 11.5 21.2C11.5 24.8 14.4 27.7 18 27.7C21.6 27.7 24.5 24.8 24.5 21.2C24.5 16 18 8 18 8Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+    <meta name="description" content="Cadastre novos pontos de água no mapa colaborativo de Belém-PA.">
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <script>(function(){try{var t=localStorage.getItem('hidratabel-theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+</head>
+<body>
+    <!-- Header Moderno -->
+    <header class="header-moderno">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo" data-logo-home aria-label="HidrataBel — Ir para o início">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="36" height="36" rx="8" fill="#0061FF"/>
+                        <path d="M18 8C18 8 11.5 16 11.5 21.2C11.5 24.8 14.4 27.7 18 27.7C21.6 27.7 24.5 24.8 24.5 21.2C24.5 16 18 8 18 8Z" fill="#FFFFFF"/>
+                    </svg>
+                    <div>
+                        <h1>Hidratabel</h1>
+                        <p class="tagline">Pontos de Água em Belém-PA</p>
+                    </div>
+                </a>
+                <nav class="nav-moderno">
+                    <a href="index.html" class="nav-link">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        Início
+                    </a>
+                    <a href="mapa.html" class="nav-link">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                        </svg>
+                        Mapa
+                    </a>
+                    <a href="cadastro.html" class="nav-link active">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Cadastrar
+                    </a>
+                    <a href="admin.html" class="nav-link nav-link-admin" data-admin-nav style="display: none;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        Moderação
+                    </a>
+                    <a href="login.html" class="nav-link" data-auth-link>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span data-auth-label>Entrar</span>
+                    </a>
+                    <button type="button" id="btn-tema" data-theme-toggle class="btn-theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false" title="Alternar tema">
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Form Section -->
+    <section class="form-section">
+        <div class="container">
+            <div class="form-header reveal">
+                <h2>Cadastrar Novo Ponto de Água</h2>
+                <p>Ajude a comunidade encontrando novos pontos de água em Belém-PA!</p>
+            </div>
+            
+            <div class="form-container-moderno reveal reveal-delay-1">
+                <form id="form-cadastro">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nome">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                                Nome do Posto *
+                            </label>
+                            <input type="text" id="nome" name="nome" required placeholder="Ex: Bebedouro Praça da República" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipo">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                </svg>
+                                Tipo de Ponto *
+                            </label>
+                            <select id="tipo" name="tipo" required>
+                                <option value="">Selecione...</option>
+                                <option value="bebedouro">Bebedouro</option>
+                                <option value="chafariz">Chafariz</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endereco">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            Endereço *
+                        </label>
+                        <input type="text" id="endereco" name="endereco" required placeholder="Ex: Av. Presidente Vargas, 123" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bairro">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 21h18M5 21V7l8-4 8 4v14M8 21v-4h8v4"/>
+                            </svg>
+                            Bairro *
+                        </label>
+                        <input type="text" id="bairro" name="bairro" required placeholder="Ex: Campina" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            Localização no Mapa
+                        </label>
+                        <div class="mapa-cadastro-toolbar">
+                            <p class="mapa-cadastro-dica">Clique no mapa para marcar o posto ou use sua localização atual:</p>
+                            <button type="button" id="btn-usar-localizacao-cadastro" class="btn-location-inline">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+                                </svg>
+                                Usar Minha Localização
+                            </button>
+                        </div>
+                        <div id="mapa-cadastro" class="mapa-cadastro"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="latitude">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 2v20M2 12h20"/>
+                                </svg>
+                                Latitude *
+                            </label>
+                            <input type="text" id="latitude" name="latitude" required placeholder="Ex: -1.4558" />
+                            <small>Preenchido automaticamente pelo mapa ou digite manualmente</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="longitude">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 2v20M2 12h20"/>
+                                </svg>
+                                Longitude *
+                            </label>
+                            <input type="text" id="longitude" name="longitude" required placeholder="Ex: -48.4902" />
+                            <small>Preenchido automaticamente pelo mapa ou digite manualmente</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observacao">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
+                            Observação (opcional)
+                        </label>
+                        <textarea id="observacao" name="observacao" rows="3" placeholder="Ex: Funciona das 8h às 18h, água potável, etc."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 8v4M8 12h8"/>
+                            </svg>
+                            Acessibilidade
+                        </label>
+                        <p style="font-size: 13px; color: var(--gray-500); margin-bottom: 12px;">Marque as adaptações disponíveis no posto:</p>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="acessibilidade" value="rampa" />
+                                <span>
+                                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="16" cy="4" r="1"/>
+                                        <path d="m18 19 1-7-6 1"/>
+                                        <path d="m5 8 3-3 5.5 3-2.36 3.5"/>
+                                        <path d="M4.24 14.5a5 5 0 0 0 6.88 6"/>
+                                        <path d="M13.76 17.5a5 5 0 0 0-6.88-6"/>
+                                    </svg>
+                                    Rampa de acesso
+                                </span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="acessibilidade" value="bebedouro_baixo" />
+                                <span>
+                                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                    </svg>
+                                    Bebedouro baixo (para cadeirantes)
+                                </span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="acessibilidade" value="adaptado_deficientes_visuais" />
+                                <span>
+                                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    Adaptado para deficientes visuais
+                                </span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="acessibilidade" value="banheiro_acessivel" />
+                                <span>
+                                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="8.5" cy="5" r="2"/>
+                                        <path d="M6 20v-5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v5"/>
+                                        <circle cx="16" cy="5" r="2"/>
+                                        <path d="M13.5 14l1.2-2h2.6l1.2 2"/>
+                                        <path d="M15 14v6M17 14v6"/>
+                                    </svg>
+                                    Banheiro acessível
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="horario_abertura">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Horário de Abertura
+                            </label>
+                            <input type="time" id="horario_abertura" name="horario_abertura" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="horario_fechamento">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Horário de Fechamento
+                            </label>
+                            <input type="time" id="horario_fechamento" name="horario_fechamento" />
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                            Cadastrar Posto
+                        </button>
+                        <button type="reset" class="btn-reset">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Limpar Formulário
+                        </button>
+                    </div>
+                </form>
+
+                <div id="mensagem"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Editorial -->
+    <footer class="footer-moderno">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <a href="index.html" class="footer-logo" data-logo-home aria-label="HidrataBel — Ir para o início">
+                        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="36" height="36" rx="8" fill="#0061FF"/>
+                            <path d="M18 8C18 8 11.5 16 11.5 21.2C11.5 24.8 14.4 27.7 18 27.7C21.6 27.7 24.5 24.8 24.5 21.2C24.5 16 18 8 18 8Z" fill="#FFFFFF"/>
+                        </svg>
+                        <h3>HidrataBel</h3>
+                    </a>
+                    <p>Plataforma colaborativa para localizar e mapear pontos de água potável gratuitos em Belém e Ananindeua-PA.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Navegação</h4>
+                    <ul>
+                        <li><a href="index.html">Início</a></li>
+                        <li><a href="mapa.html">Explorar Mapa</a></li>
+                        <li><a href="cadastro.html">Cadastrar Ponto</a></li>
+                        <li><a href="index.html#como-funciona">Como Funciona</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-bottom-meta">
+                    <p>&copy; 2026 HidrataBel &bull; Belém, Pará</p>
+                    <span class="footer-divider" aria-hidden="true">&middot;</span>
+                    <a href="login.html" class="footer-admin-link" data-auth-link>Entrar</a>
+                </div>
+                <div class="footer-actions">
+                    <button type="button" data-theme-toggle class="footer-theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+                        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
+                        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                        <span data-theme-label>Modo escuro</span>
+                    </button>
+                    <button type="button" data-back-to-top class="btn-back-to-top">
+                        Voltar ao topo <span aria-hidden="true">&#8593;</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase.js" defer></script>
+    <script src="js/cadastro.js" defer></script>
+</body>
+</html>
