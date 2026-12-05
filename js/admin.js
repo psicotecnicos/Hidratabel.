@@ -1,9 +1,67 @@
+let carregandoAdmin = false;
+
+function renderizarEstadoAdmin(container, mensagem, ehErro = false) {
+    if (!container) return;
+    if (ehErro) {
+        container.innerHTML = `<div class="admin-error-state"><strong>Não foi possível carregar os pontos:</strong><span>${escapeHtml(mensagem)}</span></div>`;
+    } else {
+        container.innerHTML = `<p class="admin-empty-state">${escapeHtml(mensagem)}</p>`;
+    }
+}
+
 // Carregar dados do painel administrativo (1 única consulta ao banco)
 async function carregarDadosAdmin() {
-    const todosPostos = await buscarTodosPostos();
-    atualizarContadores(todosPostos);
-    carregarListaPendentes(todosPostos);
-    carregarListaAprovados(todosPostos);
+    if (carregandoAdmin) return;
+    carregandoAdmin = true;
+
+    const listaPendentes = document.getElementById('lista-pendentes');
+    const listaAprovados = document.getElementById('lista-aprovados');
+
+    if (listaPendentes) {
+        listaPendentes.innerHTML = '<p class="admin-empty-state">Carregando...</p>';
+    }
+    if (listaAprovados) {
+        listaAprovados.innerHTML = '<p class="admin-empty-state">Carregando...</p>';
+    }
+
+    try {
+        let resultado;
+        if (typeof buscarTodosPostosDetalhado === 'function') {
+            resultado = await buscarTodosPostosDetalhado();
+        } else {
+            const lista = await buscarTodosPostos();
+            resultado = { dados: Array.isArray(lista) ? lista : [], erro: null };
+        }
+
+        if (resultado.erro) {
+            console.error('Erro ao carregar painel administrativo:', resultado.erro);
+            atualizarContadores([]);
+            renderizarEstadoAdmin(listaPendentes, resultado.erro, true);
+            renderizarEstadoAdmin(listaAprovados, resultado.erro, true);
+            return;
+        }
+
+        const todosPostos = Array.isArray(resultado.dados) ? resultado.dados : [];
+        atualizarContadores(todosPostos);
+        carregarListaPendentes(todosPostos);
+        carregarListaAprovados(todosPostos);
+    } catch (erro) {
+        const msg = (erro && erro.message) ? erro.message : 'Erro inesperado ao carregar os pontos.';
+        console.error('Erro ao carregar painel administrativo:', erro);
+        atualizarContadores([]);
+        renderizarEstadoAdmin(listaPendentes, msg, true);
+        renderizarEstadoAdmin(listaAprovados, msg, true);
+    } finally {
+        carregandoAdmin = false;
+    }
+}
+
+window.addEventListener('hidratabel:admin-autorizado', function() {
+    carregarDadosAdmin();
+});
+
+if (window.__hidratabelAdminAutorizado) {
+    carregarDadosAdmin();
 }
 
 // Atualizar contadores
@@ -56,7 +114,7 @@ function carregarListaPendentes(todosPostos) {
     const postos = todosPostos.filter(p => p.status === 'pendente');
     
     if (postos.length === 0) {
-        container.innerHTML = '<p style="color: var(--gray-500); padding: 20px; text-align: center;">Nenhum posto pendente de aprovação.</p>';
+        renderizarEstadoAdmin(container, 'Nenhum posto pendente de aprovação no momento.');
         return;
     }
     
@@ -120,7 +178,7 @@ function carregarListaAprovados(todosPostos) {
     const aprovados = todosPostos.filter(p => p.status === 'aprovado');
     
     if (aprovados.length === 0) {
-        container.innerHTML = '<p style="color: var(--gray-500); padding: 20px; text-align: center;">Nenhum posto aprovado ainda.</p>';
+        renderizarEstadoAdmin(container, 'Nenhum posto aprovado cadastrado ainda.');
         return;
     }
     

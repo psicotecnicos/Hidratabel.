@@ -995,6 +995,95 @@ h1, h2, h3, h4 {
     color: var(--danger);
 }
 
+/* Recuperação e alteração de senha */
+.auth-forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.btn-link-discreto {
+    background: transparent;
+    border: none;
+    padding: 2px 0;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 150ms ease;
+}
+
+.btn-link-discreto:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+
+.btn-voltar-auth {
+    margin-top: 10px;
+}
+
+.account-security {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.account-security-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.account-security-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0;
+}
+
+.account-password-form {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.account-password-form .btn-submit {
+    align-self: flex-start;
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 10px 20px;
+    font-size: 14px;
+}
+
+/* Estados vazios e erro no Painel Admin */
+.admin-empty-state {
+    color: var(--text-muted);
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.admin-error-state {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    color: var(--danger);
+    font-size: 14px;
+}
+
+.admin-error-state span {
+    color: var(--text-muted);
+    font-size: 13px;
+    word-break: break-word;
+}
+
 /* Admin Section */
 .admin-section {
     padding: 48px 0;

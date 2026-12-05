@@ -2,6 +2,18 @@
 let sessaoUsuario = null;
 let saindoManualmente = false;
 
+function detectarUrlRecuperacao() {
+    try {
+        const hash = String((window.location && window.location.hash) || '');
+        const search = String((window.location && window.location.search) || '');
+        return /type=recovery/i.test(hash) || /type=recovery/i.test(search);
+    } catch (erro) {
+        return false;
+    }
+}
+
+let modoRecuperacaoSenha = detectarUrlRecuperacao();
+
 function ehPaginaAdmin() {
     return Boolean(document.getElementById('conteudo-admin'));
 }
@@ -14,6 +26,9 @@ function inicializarAuth() {
     if (ehPaginaLogin()) {
         inicializarAbasAuth();
         configurarFormulariosAuth();
+        if (modoRecuperacaoSenha) {
+            mostrarModoAuth('nova-senha');
+        }
     }
     verificarSessao();
 }
@@ -32,32 +47,62 @@ function limparMensagemAuth() {
     el.style.display = 'none';
 }
 
-function alternarAbaAuth(aba) {
-    const ehCadastro = aba === 'cadastro';
+function mostrarModoAuth(modo) {
+    const ehCadastro = modo === 'cadastro';
+    const ehRecuperar = modo === 'recuperar';
+    const ehNovaSenha = modo === 'nova-senha';
+    const tabs = document.querySelector('.auth-tabs');
     const formLogin = document.getElementById('form-login');
     const formCadastro = document.getElementById('form-cadastro');
+    const formRecuperar = document.getElementById('form-recuperar-senha');
+    const formNovaSenha = document.getElementById('form-nova-senha');
     const titulo = document.getElementById('auth-titulo');
     const subtitulo = document.getElementById('auth-subtitulo');
 
+    if (tabs) {
+        tabs.style.display = (ehRecuperar || ehNovaSenha) ? 'none' : 'grid';
+    }
+
     document.querySelectorAll('[data-auth-tab]').forEach(function(btn) {
-        const ativo = btn.getAttribute('data-auth-tab') === aba;
+        const ativo = btn.getAttribute('data-auth-tab') === (ehCadastro ? 'cadastro' : 'login');
         btn.classList.toggle('active', ativo);
         btn.setAttribute('aria-selected', ativo ? 'true' : 'false');
     });
 
-    if (formLogin) formLogin.style.display = ehCadastro ? 'none' : 'block';
+    if (formLogin) formLogin.style.display = (!ehCadastro && !ehRecuperar && !ehNovaSenha) ? 'block' : 'none';
     if (formCadastro) formCadastro.style.display = ehCadastro ? 'block' : 'none';
+    if (formRecuperar) formRecuperar.style.display = ehRecuperar ? 'block' : 'none';
+    if (formNovaSenha) formNovaSenha.style.display = ehNovaSenha ? 'block' : 'none';
 
     if (titulo) {
-        titulo.textContent = ehCadastro ? 'Criar conta no HidrataBel' : 'Entrar no HidrataBel';
+        if (ehNovaSenha) {
+            titulo.textContent = 'Definir Nova Senha';
+        } else if (ehRecuperar) {
+            titulo.textContent = 'Recuperar Senha';
+        } else if (ehCadastro) {
+            titulo.textContent = 'Criar conta no HidrataBel';
+        } else {
+            titulo.textContent = 'Entrar no HidrataBel';
+        }
     }
+
     if (subtitulo) {
-        subtitulo.textContent = ehCadastro
-            ? 'Cadastre-se para mapear e acompanhar pontos de água potável'
-            : 'Acesse sua conta para cadastrar e acompanhar pontos de água potável';
+        if (ehNovaSenha) {
+            subtitulo.textContent = 'Escolha uma nova senha para acessar sua conta';
+        } else if (ehRecuperar) {
+            subtitulo.textContent = 'Informe seu e-mail para receber o link de redefinição';
+        } else if (ehCadastro) {
+            subtitulo.textContent = 'Cadastre-se para mapear e acompanhar pontos de água potável';
+        } else {
+            subtitulo.textContent = 'Acesse sua conta para cadastrar e acompanhar pontos de água potável';
+        }
     }
 
     limparMensagemAuth();
+}
+
+function alternarAbaAuth(aba) {
+    mostrarModoAuth(aba === 'cadastro' ? 'cadastro' : 'login');
 }
 
 function inicializarAbasAuth() {
@@ -97,9 +142,13 @@ async function verificarSessao() {
 
         if (ehPaginaAdmin()) {
             await verificarAcessoAdmin();
-        } else if (ehPaginaLogin() && session && session.user) {
-            const ehAdmin = await verificarUsuarioEhAdmin(session.user);
-            await renderizarMinhaConta(session.user, ehAdmin);
+        } else if (ehPaginaLogin()) {
+            if (modoRecuperacaoSenha) {
+                mostrarModoAuth('nova-senha');
+            } else if (session && session.user) {
+                const ehAdmin = await verificarUsuarioEhAdmin(session.user);
+                await renderizarMinhaConta(session.user, ehAdmin);
+            }
         }
     } catch (erro) {
         console.error('Erro ao verificar sessão:', erro);
@@ -164,6 +213,13 @@ async function verificarAcessoAdmin() {
         btnSair.style.display = 'inline-flex';
     }
 
+    window.__hidratabelAdminAutorizado = true;
+    try {
+        window.dispatchEvent(new CustomEvent('hidratabel:admin-autorizado'));
+    } catch (erroEvento) {
+        // Ignora caso CustomEvent não esteja disponível
+    }
+
     if (typeof carregarDadosAdmin === 'function') {
         carregarDadosAdmin();
     }
@@ -209,6 +265,56 @@ async function renderizarMinhaConta(user, ehAdmin) {
     if (btnSairConta && !btnSairConta.dataset.logoutBound) {
         btnSairConta.addEventListener('click', fazerLogout);
         btnSairConta.dataset.logoutBound = '1';
+    }
+
+    const btnToggleSenha = document.getElementById('btn-toggle-alterar-senha');
+    const formAlterarSenha = document.getElementById('form-alterar-senha-conta');
+    if (btnToggleSenha && formAlterarSenha && !btnToggleSenha.dataset.toggleBound) {
+        btnToggleSenha.addEventListener('click', function() {
+            const aberto = formAlterarSenha.style.display !== 'none';
+            formAlterarSenha.style.display = aberto ? 'none' : 'flex';
+            btnToggleSenha.textContent = aberto ? 'Alterar senha' : 'Fechar';
+        });
+        btnToggleSenha.dataset.toggleBound = '1';
+    }
+
+    if (formAlterarSenha && !formAlterarSenha.dataset.pwdBound) {
+        formAlterarSenha.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const novaSenha = document.getElementById('conta-nova-senha').value;
+            const confirmarSenha = document.getElementById('conta-confirmar-senha').value;
+            const btnSubmit = formAlterarSenha.querySelector('button[type="submit"]');
+
+            if (novaSenha.length < 6) {
+                mostrarMensagem('mensagem-conta-senha', 'A nova senha deve ter pelo menos 6 caracteres.', 'erro');
+                return;
+            }
+            if (novaSenha !== confirmarSenha) {
+                mostrarMensagem('mensagem-conta-senha', 'As senhas não coincidem.', 'erro');
+                return;
+            }
+
+            const textoOriginal = btnSubmit ? btnSubmit.textContent : 'Atualizar senha';
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.textContent = 'Salvando...';
+            }
+
+            const resultado = await atualizarSenhaUsuario(novaSenha);
+
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = textoOriginal;
+            }
+
+            if (resultado.sucesso) {
+                formAlterarSenha.reset();
+                mostrarMensagem('mensagem-conta-senha', 'Senha atualizada com sucesso!', 'sucesso');
+            } else {
+                mostrarMensagem('mensagem-conta-senha', traduzirErroAuth(resultado.erro), 'erro');
+            }
+        });
+        formAlterarSenha.dataset.pwdBound = '1';
     }
 
     if (listaPostos && typeof buscarMeusPostos === 'function') {
@@ -341,6 +447,109 @@ function configurarFormulariosAuth() {
         });
         formCadastro.dataset.authBound = '1';
     }
+
+    const btnEsqueciSenha = document.getElementById('btn-esqueci-senha');
+    if (btnEsqueciSenha && !btnEsqueciSenha.dataset.bound) {
+        btnEsqueciSenha.addEventListener('click', function() {
+            const emailLogin = document.getElementById('email');
+            const emailRecuperar = document.getElementById('recuperar-email');
+            if (emailLogin && emailRecuperar && emailLogin.value.trim()) {
+                emailRecuperar.value = emailLogin.value.trim();
+            }
+            mostrarModoAuth('recuperar');
+        });
+        btnEsqueciSenha.dataset.bound = '1';
+    }
+
+    const btnVoltarLogin = document.getElementById('btn-voltar-login');
+    if (btnVoltarLogin && !btnVoltarLogin.dataset.bound) {
+        btnVoltarLogin.addEventListener('click', function() {
+            mostrarModoAuth('login');
+        });
+        btnVoltarLogin.dataset.bound = '1';
+    }
+
+    const formRecuperar = document.getElementById('form-recuperar-senha');
+    if (formRecuperar && !formRecuperar.dataset.authBound) {
+        formRecuperar.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!supabaseClient) {
+                mostrarMensagem('mensagem', 'Serviço de autenticação indisponível no momento. Tente recarregar a página.', 'info');
+                return;
+            }
+
+            const email = document.getElementById('recuperar-email').value.trim();
+            const btnSubmit = formRecuperar.querySelector('button[type="submit"]');
+            const textoOriginal = btnSubmit ? btnSubmit.textContent : 'Enviar link de recuperação';
+
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.textContent = 'Enviando...';
+            }
+
+            const resultado = await solicitarRecuperacaoSenha(email);
+
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = textoOriginal;
+            }
+
+            if (resultado.sucesso) {
+                mostrarMensagem('mensagem', 'Se o e-mail estiver cadastrado, enviamos um link de recuperação. Confira sua caixa de entrada e spam.', 'sucesso');
+            } else {
+                mostrarMensagem('mensagem', traduzirErroAuth(resultado.erro), 'erro');
+            }
+        });
+        formRecuperar.dataset.authBound = '1';
+    }
+
+    const formNovaSenha = document.getElementById('form-nova-senha');
+    if (formNovaSenha && !formNovaSenha.dataset.authBound) {
+        formNovaSenha.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const novaSenha = document.getElementById('nova-senha').value;
+            const confirmarSenha = document.getElementById('confirmar-nova-senha').value;
+            const btnSubmit = formNovaSenha.querySelector('button[type="submit"]');
+
+            if (novaSenha.length < 6) {
+                mostrarMensagem('mensagem', 'A nova senha deve ter pelo menos 6 caracteres.', 'erro');
+                return;
+            }
+            if (novaSenha !== confirmarSenha) {
+                mostrarMensagem('mensagem', 'As senhas não coincidem.', 'erro');
+                return;
+            }
+
+            const textoOriginal = btnSubmit ? btnSubmit.textContent : 'Salvar nova senha';
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.textContent = 'Salvando...';
+            }
+
+            const resultado = await atualizarSenhaUsuario(novaSenha);
+
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = textoOriginal;
+            }
+
+            if (resultado.sucesso) {
+                modoRecuperacaoSenha = false;
+                if (window.history && typeof window.history.replaceState === 'function') {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+                mostrarMensagem('mensagem', 'Senha redefinida com sucesso! Redirecionando...', 'sucesso');
+                setTimeout(function() {
+                    window.location.href = 'mapa.html';
+                }, 1000);
+            } else {
+                mostrarMensagem('mensagem', traduzirErroAuth(resultado.erro), 'erro');
+            }
+        });
+        formNovaSenha.dataset.authBound = '1';
+    }
 }
 
 // Fazer login
@@ -398,6 +607,44 @@ async function fazerCadastro(nome, email, senha) {
     }
 }
 
+// Solicitar recuperação de senha por e-mail
+async function solicitarRecuperacaoSenha(email) {
+    if (!supabaseClient) {
+        return { sucesso: false, erro: 'Serviço de autenticação indisponível no momento. Tente recarregar a página.' };
+    }
+    try {
+        const redirectTo = (window.location && window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin + window.location.pathname
+            : undefined;
+
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: redirectTo
+        });
+        if (error) throw error;
+        return { sucesso: true };
+    } catch (erro) {
+        console.error('Erro ao solicitar recuperação de senha:', erro);
+        return { sucesso: false, erro: erro.message };
+    }
+}
+
+// Atualizar senha do usuário (recuperação ou Minha Conta)
+async function atualizarSenhaUsuario(novaSenha) {
+    if (!supabaseClient) {
+        return { sucesso: false, erro: 'Serviço de autenticação indisponível no momento. Tente recarregar a página.' };
+    }
+    try {
+        const { error } = await supabaseClient.auth.updateUser({
+            password: novaSenha
+        });
+        if (error) throw error;
+        return { sucesso: true };
+    } catch (erro) {
+        console.error('Erro ao atualizar senha:', erro);
+        return { sucesso: false, erro: erro.message };
+    }
+}
+
 // Fazer logout
 async function fazerLogout() {
     if (!supabaseClient) {
@@ -429,6 +676,18 @@ if (btnSair) {
 if (supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === 'function') {
     supabaseClient.auth.onAuthStateChange(function(event, session) {
         sessaoUsuario = session;
+
+        if (event === 'PASSWORD_RECOVERY') {
+            modoRecuperacaoSenha = true;
+            if (ehPaginaLogin()) {
+                const guestView = document.getElementById('auth-guest-view');
+                const accountView = document.getElementById('auth-account-view');
+                if (accountView) accountView.style.display = 'none';
+                if (guestView) guestView.style.display = 'block';
+                mostrarModoAuth('nova-senha');
+            }
+            return;
+        }
 
         if (!saindoManualmente && event === 'SIGNED_OUT' && ehPaginaAdmin()) {
             window.location.href = 'login.html';

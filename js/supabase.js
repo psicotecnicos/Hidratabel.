@@ -215,6 +215,26 @@ async function buscarTodosPostos() {
     }
 }
 
+// Função para buscar todos os postos retornando mensagem de erro detalhada (admin)
+async function buscarTodosPostosDetalhado() {
+    if (!supabaseClient) {
+        return { dados: [], erro: 'Serviço de banco de dados indisponível no momento.' };
+    }
+    try {
+        const { data, error } = await supabaseClient
+            .from(TABELA_POSTOS)
+            .select('*')
+            .order('criado_em', { ascending: false });
+
+        if (error) {
+            return { dados: [], erro: error.message || 'Erro desconhecido ao consultar postos.' };
+        }
+        return { dados: Array.isArray(data) ? data : [], erro: null };
+    } catch (erro) {
+        return { dados: [], erro: (erro && erro.message) ? erro.message : 'Erro inesperado ao consultar postos.' };
+    }
+}
+
 // Função para inserir novo posto
 async function inserirPosto(posto) {
     if (!supabaseClient) {
