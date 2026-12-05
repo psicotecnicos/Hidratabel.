@@ -372,10 +372,15 @@ async function fazerCadastro(nome, email, senha) {
         return { sucesso: false, erro: 'Serviço de autenticação indisponível no momento. Tente recarregar a página.' };
     }
     try {
+        const emailRedirectTo = (window.location && window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin + window.location.pathname
+            : undefined;
+
         const { data, error } = await supabaseClient.auth.signUp({
             email: email,
             password: senha,
             options: {
+                emailRedirectTo: emailRedirectTo,
                 data: {
                     nome: nome,
                     role: 'user'
