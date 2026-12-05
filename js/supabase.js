@@ -32,6 +32,35 @@ if (
     console.warn('Cliente Supabase indisponível. Verifique o carregamento da biblioteca.');
 }
 
+function detectarRecuperacaoNaUrl() {
+    try {
+        const hash = String((window.location && window.location.hash) || '');
+        const search = String((window.location && window.location.search) || '');
+        return /type=recovery/i.test(hash) || /type=recovery/i.test(search);
+    } catch (erro) {
+        return false;
+    }
+}
+
+function redirecionarParaRedefinicaoSeNecessario() {
+    const temAuthView = typeof document !== 'undefined' && typeof document.getElementById === 'function' && Boolean(document.getElementById('auth-guest-view'));
+    const estaNaLogin = temAuthView ||
+        /\/login(?:\.html)?$/i.test(String((window.location && window.location.pathname) || ''));
+    if (estaNaLogin) return false;
+    const qs = (window.location && window.location.search) || '';
+    const hash = (window.location && window.location.hash) || '';
+    const destino = 'login.html' + (qs || '?type=recovery') + hash;
+    if (window.location && typeof window.location.replace === 'function') {
+        window.location.replace(destino);
+    }
+    return true;
+}
+
+if (detectarRecuperacaoNaUrl()) {
+    window.__hidratabelPasswordRecovery = true;
+    redirecionarParaRedefinicaoSeNecessario();
+}
+
 // Verificar de forma síncrona se o usuário possui perfil de administrador
 function usuarioEhAdmin(user) {
     if (!user) return false;
@@ -589,7 +618,13 @@ function inicializarInterfaceGlobal() {
 }
 
 if (supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === 'function') {
-    supabaseClient.auth.onAuthStateChange(function(_event, session) {
+    supabaseClient.auth.onAuthStateChange(function(event, session) {
+        if (event === 'PASSWORD_RECOVERY') {
+            window.__hidratabelPasswordRecovery = true;
+            if (redirecionarParaRedefinicaoSeNecessario()) {
+                return;
+            }
+        }
         sincronizarNavegacaoUsuario(session);
     });
 }

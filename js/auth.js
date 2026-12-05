@@ -4,6 +4,7 @@ let saindoManualmente = false;
 
 function detectarUrlRecuperacao() {
     try {
+        if (window && window.__hidratabelPasswordRecovery) return true;
         const hash = String((window.location && window.location.hash) || '');
         const search = String((window.location && window.location.search) || '');
         return /type=recovery/i.test(hash) || /type=recovery/i.test(search);
@@ -614,7 +615,7 @@ async function solicitarRecuperacaoSenha(email) {
     }
     try {
         const redirectTo = (window.location && window.location.origin && window.location.origin !== 'null')
-            ? window.location.origin + window.location.pathname
+            ? new URL('login.html', window.location.href).href
             : undefined;
 
         const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
