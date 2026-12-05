@@ -1,6 +1,5 @@
 // Variáveis globais
 let mapa = null;
-let canvasRenderer = null;
 let marcadoresLayer = null;
 const marcadoresPorChave = new Map();
 let marcadorUsuario = null;
@@ -47,6 +46,9 @@ function agendarRenderViewport() {
 
 // Inicializar mapa Leaflet limitado à Região Metropolitana de Belém e Ananindeua
 function inicializarMapa() {
+    const mapaEl = document.getElementById('mapa');
+    if (!mapaEl || typeof L === 'undefined') return;
+
     mapa = L.map('mapa', {
         maxBounds: RMB_BOUNDS,
         maxBoundsViscosity: 1.0,
@@ -63,9 +65,8 @@ function inicializarMapa() {
         inertiaDeceleration: 3000
     }).setView([BELEM_LAT, BELEM_LNG], 13);
     
-    // Adicionar camada de mapa conforme tema (OSM colorido no claro, Positron no escuro)
+    // Adicionar camada de mapa conforme tema (CartoDB Voyager no claro, Positron no escuro)
     conectarCamadaMapaPorTema(mapa);
-    canvasRenderer = L.canvas({ padding: 0.5 });
     marcadoresLayer = L.layerGroup().addTo(mapa);
 
     requestAnimationFrame(function() {
@@ -88,6 +89,12 @@ function inicializarMapa() {
             resizeFrame = null;
             if (mapa) mapa.invalidateSize({ animate: false });
         });
+    }, { passive: true });
+
+    window.addEventListener('orientationchange', function() {
+        setTimeout(function() {
+            if (mapa) mapa.invalidateSize({ animate: false });
+        }, 180);
     }, { passive: true });
 }
 
@@ -477,6 +484,20 @@ function configurarEventos() {
     const btnLocalizacao = document.getElementById('btn-minha-localizacao');
     if (btnLocalizacao) {
         btnLocalizacao.addEventListener('click', obterLocalizacao);
+    }
+
+    // Recolher/expandir filtros no mobile
+    const btnToggleFiltros = document.getElementById('btn-toggle-filtros');
+    const sidebar = document.querySelector('.mapa-sidebar');
+    if (btnToggleFiltros && sidebar) {
+        btnToggleFiltros.addEventListener('click', function() {
+            const aberto = sidebar.classList.toggle('is-filters-open');
+            btnToggleFiltros.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+            btnToggleFiltros.textContent = aberto ? 'Ocultar filtros' : 'Filtros e lista';
+            requestAnimationFrame(function() {
+                if (mapa) mapa.invalidateSize({ animate: false });
+            });
+        });
     }
 
     // Delegação de clique na lista de postos próximos (busca O(1) no Map)

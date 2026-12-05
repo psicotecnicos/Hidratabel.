@@ -158,12 +158,12 @@ function carregarListaPendentes(todosPostos) {
         container.addEventListener('click', function(e) {
             const btnAprovar = e.target.closest('.btn-aprovar-moderno');
             if (btnAprovar) {
-                aprovarPostoAdmin(btnAprovar.getAttribute('data-id'));
+                aprovarPostoAdmin(btnAprovar.getAttribute('data-id'), btnAprovar);
                 return;
             }
             const btnRejeitar = e.target.closest('.btn-rejeitar-moderno');
             if (btnRejeitar) {
-                rejeitarPostoAdmin(btnRejeitar.getAttribute('data-id'));
+                rejeitarPostoAdmin(btnRejeitar.getAttribute('data-id'), btnRejeitar);
             }
         });
         container.dataset.delegated = 'true';
@@ -203,29 +203,55 @@ function carregarListaAprovados(todosPostos) {
 }
 
 // Aprovar posto
-async function aprovarPostoAdmin(id) {
+async function aprovarPostoAdmin(id, btn) {
     if (!confirm('Deseja aprovar este posto? Ele aparecerá no mapa público.')) return;
-    
-    const resultado = await aprovarPosto(id);
-    
-    if (resultado.sucesso) {
-        alert('Posto aprovado com sucesso!');
-        await carregarDadosAdmin();
-    } else {
-        alert('Erro ao aprovar posto: ' + resultado.erro);
+
+    const btnOriginal = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Aprovando...';
+    }
+
+    try {
+        const resultado = await aprovarPosto(id);
+
+        if (resultado.sucesso) {
+            alert('Posto aprovado com sucesso!');
+            await carregarDadosAdmin();
+        } else {
+            alert('Erro ao aprovar posto: ' + resultado.erro);
+        }
+    } finally {
+        if (btn && btn.isConnected) {
+            btn.disabled = false;
+            btn.innerHTML = btnOriginal;
+        }
     }
 }
 
 // Rejeitar posto
-async function rejeitarPostoAdmin(id) {
+async function rejeitarPostoAdmin(id, btn) {
     if (!confirm('Deseja rejeitar este posto? Ele não aparecerá no mapa.')) return;
-    
-    const resultado = await rejeitarPosto(id);
-    
-    if (resultado.sucesso) {
-        alert('Posto rejeitado com sucesso!');
-        await carregarDadosAdmin();
-    } else {
-        alert('Erro ao rejeitar posto: ' + resultado.erro);
+
+    const btnOriginal = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Rejeitando...';
+    }
+
+    try {
+        const resultado = await rejeitarPosto(id);
+
+        if (resultado.sucesso) {
+            alert('Posto rejeitado com sucesso!');
+            await carregarDadosAdmin();
+        } else {
+            alert('Erro ao rejeitar posto: ' + resultado.erro);
+        }
+    } finally {
+        if (btn && btn.isConnected) {
+            btn.disabled = false;
+            btn.innerHTML = btnOriginal;
+        }
     }
 }

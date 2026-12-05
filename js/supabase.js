@@ -171,62 +171,6 @@ async function buscarPostosAprovados(forcarAtualizacao = false) {
     }
 }
 
-// Função para buscar postos por bairro
-async function buscarPostosPorBairro(bairro) {
-    if (!supabaseClient) return [];
-    try {
-        const { data, error } = await supabaseClient
-            .from(TABELA_POSTOS)
-            .select('*')
-            .eq('status', STATUS_APROVADO)
-            .ilike('bairro', `%${bairro}%`)
-            .order('criado_em', { ascending: false });
-        
-        if (error) throw error;
-        return data;
-    } catch (erro) {
-        console.error('Erro ao buscar postos por bairro:', erro);
-        return [];
-    }
-}
-
-// Função para buscar postos por tipo
-async function buscarPostosPorTipo(tipo) {
-    if (!supabaseClient) return [];
-    try {
-        const { data, error } = await supabaseClient
-            .from(TABELA_POSTOS)
-            .select('*')
-            .eq('status', STATUS_APROVADO)
-            .eq('tipo', tipo)
-            .order('criado_em', { ascending: false });
-        
-        if (error) throw error;
-        return data;
-    } catch (erro) {
-        console.error('Erro ao buscar postos por tipo:', erro);
-        return [];
-    }
-}
-
-// Função para buscar postos pendentes (admin)
-async function buscarPostosPendentes() {
-    if (!supabaseClient) return [];
-    try {
-        const { data, error } = await supabaseClient
-            .from(TABELA_POSTOS)
-            .select('*')
-            .eq('status', STATUS_PENDENTE)
-            .order('criado_em', { ascending: false });
-        
-        if (error) throw error;
-        return data;
-    } catch (erro) {
-        console.error('Erro ao buscar postos pendentes:', erro);
-        return [];
-    }
-}
-
 // Função para buscar todos os postos (admin)
 async function buscarTodosPostos() {
     if (!supabaseClient) return [];
@@ -448,6 +392,11 @@ function aplicarTema(tema, salvar = false) {
     const ehEscuro = tema === 'dark';
     document.documentElement.setAttribute('data-theme', ehEscuro ? 'dark' : 'light');
 
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute('content', ehEscuro ? '#000000' : '#FFFFFF');
+    }
+
     if (salvar) {
         try {
             localStorage.setItem(THEME_STORAGE_KEY, ehEscuro ? 'dark' : 'light');
@@ -608,12 +557,61 @@ async function sincronizarNavegacaoUsuario(sessaoOpcional) {
     });
 }
 
+function inicializarMenuMobile() {
+    const headerContent = document.querySelector('.header-content');
+    const nav = headerContent ? headerContent.querySelector('.nav-moderno') : null;
+    if (!headerContent || !nav || headerContent.querySelector('.btn-menu-mobile')) return;
+
+    const btnMenu = document.createElement('button');
+    btnMenu.type = 'button';
+    btnMenu.className = 'btn-menu-mobile';
+    btnMenu.setAttribute('aria-label', 'Abrir menu de navegação');
+    btnMenu.setAttribute('aria-expanded', 'false');
+    btnMenu.innerHTML =
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<line x1="3" y1="6" x2="21" y2="6"></line>' +
+            '<line x1="3" y1="12" x2="21" y2="12"></line>' +
+            '<line x1="3" y1="18" x2="21" y2="18"></line>' +
+        '</svg>';
+
+    headerContent.insertBefore(btnMenu, nav);
+
+    function fecharMenu() {
+        nav.classList.remove('is-open');
+        btnMenu.setAttribute('aria-expanded', 'false');
+        btnMenu.setAttribute('aria-label', 'Abrir menu de navegação');
+    }
+
+    btnMenu.addEventListener('click', function() {
+        const aberto = nav.classList.toggle('is-open');
+        btnMenu.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+        btnMenu.setAttribute('aria-label', aberto ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+    });
+
+    nav.querySelectorAll('a.nav-link').forEach(function(link) {
+        link.addEventListener('click', fecharMenu);
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+            fecharMenu();
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (nav.classList.contains('is-open') && !headerContent.contains(e.target)) {
+            fecharMenu();
+        }
+    });
+}
+
 function inicializarInterfaceGlobal() {
     inicializarSeletorTema();
     inicializarNavbarScroll();
     inicializarRevelacaoScroll();
     inicializarVoltarAoTopo();
     inicializarLogoInicio();
+    inicializarMenuMobile();
     sincronizarNavegacaoUsuario();
 }
 

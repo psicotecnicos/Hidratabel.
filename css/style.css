@@ -95,6 +95,7 @@
 html {
     background-color: var(--bg);
     color: var(--text);
+    overflow-x: clip;
 }
 
 body {
@@ -104,6 +105,7 @@ body {
     color: var(--text);
     background-color: var(--bg);
     min-height: 100vh;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     transition: background-color 160ms ease-out, color 160ms ease-out;
 }
@@ -246,6 +248,26 @@ h1, h2, h3, h4 {
     background-color: var(--surface);
     color: var(--primary);
     border-color: var(--border);
+}
+
+.btn-menu-mobile {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.btn-menu-mobile:hover {
+    background-color: var(--surface);
+    border-color: var(--border-strong);
 }
 
 /* Seletor de Tema Claro / Escuro */
@@ -1350,11 +1372,47 @@ h1, h2, h3, h4 {
     max-height: 100%;
 }
 
+.sidebar-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 .sidebar-header h2 {
     font-size: 22px;
     font-weight: 700;
     color: var(--text);
     margin-bottom: 6px;
+}
+
+.btn-toggle-filtros {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.btn-toggle-filtros:hover {
+    background-color: var(--surface);
+}
+
+.mapa-sidebar-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
 }
 
 .sidebar-header p {
@@ -2415,14 +2473,48 @@ a.btn-primary {
 
 @media (max-width: 768px) {
     .header-content {
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .btn-menu-mobile {
+        display: inline-flex;
     }
 
     .nav-moderno {
+        display: none;
         width: 100%;
-        justify-content: space-between;
-        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+    }
+
+    .nav-moderno.is-open {
+        display: flex;
+    }
+
+    .nav-moderno .nav-link {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 11px 14px;
+    }
+
+    .nav-moderno .btn-theme-toggle {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .form-group input:not([type="checkbox"]),
+    .form-group select,
+    .form-group textarea,
+    .search-input-wrapper input {
+        font-size: 16px;
     }
 
     .hero-section {
@@ -2474,22 +2566,43 @@ a.btn-primary {
     .mapa-full {
         flex-direction: column;
         height: auto;
-        padding: 16px;
+        padding: 12px;
+        gap: 12px;
     }
 
     .mapa-sidebar {
         width: 100%;
         max-height: none;
+        padding: 16px;
+        gap: 14px;
+    }
+
+    .btn-toggle-filtros {
+        display: inline-flex;
+    }
+
+    .mapa-sidebar-body {
+        display: none;
+    }
+
+    .mapa-sidebar.is-filters-open .mapa-sidebar-body {
+        display: flex;
     }
 
     .mapa-container {
         flex: none;
         width: 100%;
-        height: 450px;
+        height: 62dvh;
+        min-height: 400px;
     }
 
     .mapa-container #mapa {
         height: 100%;
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-content {
+        max-width: min(290px, calc(100vw - 48px));
     }
 }
 
@@ -2506,13 +2619,16 @@ a.btn-primary {
         display: none;
     }
 
-    .nav-moderno {
+    .map-legend-full {
+        bottom: 12px;
+        right: 12px;
+        padding: 8px 10px;
         gap: 6px;
     }
 
-    .nav-link {
-        padding: 8px 10px;
-        font-size: 13px;
+    .legend-item {
+        font-size: 12px;
+        gap: 8px;
     }
 
     .hero-text h2 {

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFFFFF">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Hidratabel - Mapa de Pontos de Água</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='8' fill='%230061FF'/%3E%3Cpath d='M18 8C18 8 11.5 16 11.5 21.2C11.5 24.8 14.4 27.7 18 27.7C21.6 27.7 24.5 24.8 24.5 21.2C24.5 16 18 8 18 8Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
@@ -109,7 +110,10 @@
     <section class="mapa-full">
         <div class="mapa-sidebar">
             <div class="sidebar-header">
-                <h2>Buscar Localização</h2>
+                <div class="sidebar-header-top">
+                    <h2>Buscar Localização</h2>
+                    <button type="button" id="btn-toggle-filtros" class="btn-toggle-filtros" aria-expanded="false">Filtros e lista</button>
+                </div>
                 <p>Encontre bebedouros e chafarizes perto de você</p>
             </div>
             
@@ -128,6 +132,8 @@
                 </div>
                 <div id="sugestoes-busca" class="sugestoes-busca"></div>
             </div>
+
+            <div class="mapa-sidebar-body">
 
             <div class="filter-section">
                 <h3>Filtrar por Tipo</h3>
@@ -218,6 +224,7 @@
                 <div id="lista-postos-proximos" class="postos-list-sidebar">
                     <p class="loading-text">Carregando postos...</p>
                 </div>
+            </div>
             </div>
         </div>
 

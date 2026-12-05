@@ -238,9 +238,11 @@ if (formCadastro) {
         
         // Desabilitar botão durante o envio
         const btnSubmit = formCadastro.querySelector('button[type="submit"]');
-        const btnOriginalHTML = btnSubmit.innerHTML;
-        btnSubmit.disabled = true;
-        btnSubmit.textContent = 'Enviando...';
+        const btnOriginalHTML = btnSubmit ? btnSubmit.innerHTML : '';
+        if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = 'Enviando...';
+        }
         
         let resultado;
         try {
@@ -248,8 +250,10 @@ if (formCadastro) {
             resultado = await inserirPosto(posto);
         } finally {
             // Reabilitar botão preservando o ícone original
-            btnSubmit.disabled = false;
-            btnSubmit.innerHTML = btnOriginalHTML;
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = btnOriginalHTML;
+            }
         }
         
         if (resultado && resultado.sucesso) {
